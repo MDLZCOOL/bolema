@@ -79,3 +79,36 @@ jobs:
           path: packages/
           if-no-files-found: error
           retention-days: 30
+
+  release:
+    name: Publish GitHub Release
+    needs: bundle
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    concurrency:
+      group: release-${{ github.ref }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: bo-le-ma-verified
+          path: packages
+      - name: Verify checksums and publish with generated notes
+        working-directory: packages
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          sha256sum --check SHA256SUMS
+          opts=()
+          if [[ "$TAG" == *-* ]]; then
+            opts+=(--prerelease --latest=false)
+          fi
+          gh release create "$TAG" --verify-tag --generate-notes --title "播了吗 $TAG" \
+            --notes '下载与你的系统匹配的压缩包，解压后运行 bo-le-ma。录制前请单独安装 FFmpeg。可用 SHA256SUMS 核对文件。' \
+            "${opts[@]}" "bo-le-ma-$TAG-linux-amd64.tar.gz" "bo-le-ma-$TAG-linux-arm64.tar.gz" \
+            "bo-le-ma-$TAG-windows-amd64.zip" SHA256SUMS

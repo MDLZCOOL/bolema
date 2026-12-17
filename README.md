@@ -73,6 +73,8 @@ go run . -data ./data
 
 ## 自动构建与测试
 
+推送版本标签后，CI 会在测试通过时自动创建 [GitHub Release](https://github.com/MDLZCOOL/bolema/releases) 并生成发布说明。带 RC 标记的版本作为预发布提供。
+
 每次分支推送、拉取请求和版本标签都会在三个目标平台上分别构建、解压并测试程序。全部通过后，可在 GitHub Actions 对应运行记录中下载 `bo-le-ma-verified`。详见[版本校验与发布流程](docs/release.md)。
 
 ## 参与开发
