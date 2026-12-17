@@ -1,0 +1,23 @@
+name: 缺陷报告
+description: 提交可以复现的问题
+body:
+  - type: markdown
+    attributes:
+      value: 请删除 Cookie、二维码、推送密钥、直播流签名和私人路径。安全问题请参阅 SECURITY.md。
+  - type: textarea
+    id: environment
+    attributes:
+      label: 运行环境
+      description: 请注明版本或提交号、操作系统、CPU 架构、FFmpeg 版本及浏览器。
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 复现步骤、预期结果和实际结果
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: 脱敏日志或截图

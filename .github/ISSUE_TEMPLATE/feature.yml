@@ -1,0 +1,13 @@
+name: 功能建议
+description: 说明使用场景和希望解决的问题
+body:
+  - type: textarea
+    id: use
+    attributes:
+      label: 你在哪个场景下遇到了什么困难？
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: 你希望得到怎样的结果？

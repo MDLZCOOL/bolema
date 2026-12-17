@@ -1,0 +1,266 @@
+.analytics {
+  display: grid;
+  gap: 21px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.analytics .panel {
+  padding: 25px 29px;
+}
+.analytics h2 svg {
+  width: 21px;
+  color: var(--accent);
+}
+.analytics small,
+.ana-grid,
+.ana-line {
+  font-size: 12px;
+  color: var(--sub);
+}
+.ana-filter label {
+  position: relative;
+  min-width: 0;
+}
+.ana-filter svg {
+  position: absolute;
+  left: 13px;
+  top: 9px;
+  width: 16px;
+  height: 20px;
+  pointer-events: none;
+}
+.ana-filter select {
+  font-size: 13px;
+  border-radius: 30px;
+  padding: 7px 10px 7px 33px;
+  height: 38px;
+  max-width: 200px;
+  text-overflow: ellipsis;
+}
+.ana-stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  margin: 26px 0;
+}
+.ana-stats > div:not(:first-child) {
+  padding-left: 14%;
+  border-left: 1px solid var(--line);
+}
+.ana-stats small:first-child,
+.ana-foot small {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.ana-stats svg,
+.ana-foot svg {
+  width: 16px;
+  height: 18px;
+  color: var(--accent);
+}
+.ana-stats b {
+  font-size: 30px;
+  letter-spacing: -0.7px;
+  font-weight: 600;
+  margin-right: 4px;
+}
+.ana-scroll {
+  overflow: auto;
+  scrollbar-width: thin;
+  padding: 4px 3px;
+}
+.ana-grid {
+  min-width: 760px;
+  display: grid;
+  gap: clamp(3px, 0.29vw, 6px);
+  font-size: 11px;
+  white-space: nowrap;
+  line-height: 1;
+}
+.ana-grid span:first-child {
+  margin-bottom: 5px;
+}
+.ana-week {
+  position: sticky;
+  left: -3px;
+  z-index: 1;
+  background: var(--panel);
+  box-shadow: 3px 0 var(--panel);
+  display: flex;
+  align-items: center;
+}
+.analytics .heat {
+  display: block;
+  aspect-ratio: 1;
+  width: 100%;
+  border-radius: 3.5px;
+  background: color-mix(in srgb, var(--accent) var(--power, 0%), var(--line));
+}
+.analytics .h1 {
+  --power: 18%;
+}
+.analytics .h2 {
+  --power: 44%;
+}
+.analytics .h3 {
+  --power: 72%;
+}
+.analytics .h4 {
+  --power: 100%;
+}
+.analytics button.heat:enabled:is(:hover, :focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.ana-foot {
+  margin-top: 18px;
+}
+.ana-foot .heat {
+  width: 13px;
+}
+.ana-lower {
+  display: grid;
+  grid-template-columns: 1.35fr 1fr;
+  gap: 21px;
+  min-width: 0;
+}
+.ana-plot {
+  position: relative;
+  height: 178px;
+  margin: 29px 0 32px 40px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.ana-line {
+  border-top: 1px dashed var(--line);
+}
+.ana-line span {
+  position: absolute;
+  right: calc(100% + 8px);
+  transform: translateY(-55%);
+}
+.ana-bars {
+  position: absolute;
+  inset: 0;
+  display: flex;
+}
+.ana-bars button {
+  flex: 1;
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: end;
+}
+.ana-bars i {
+  width: 65%;
+  border-radius: 6px 6px 0 0;
+  background: color-mix(in srgb, var(--accent) 27%, var(--panel));
+}
+.ana-bars button:hover i {
+  background: var(--accent);
+}
+.ana-bars small {
+  position: absolute;
+  top: calc(100% + 6px);
+  font-size: 11px;
+  white-space: nowrap;
+}
+.ana-rank {
+  max-height: 221px;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+.ana-rank button {
+  width: 100%;
+  margin-top: 17px;
+  gap: 12px;
+  font-size: 13px;
+}
+.ana-rank b {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+}
+.ana-rank button > div {
+  flex: 1;
+  min-width: 0;
+}
+.ana-rank span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.ana-rank small {
+  flex: none;
+}
+.ana-track {
+  background: var(--line);
+  margin-top: 7px;
+}
+.ana-track,
+.ana-track div {
+  height: 6px;
+  border-radius: 9px;
+}
+@media (max-width: 1050px) {
+  .ana-lower {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 700px) {
+  .analytics .panel {
+    padding: 20px 16px;
+  }
+  .analytics .ana-head {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 15px;
+  }
+  .ana-filter label:first-child {
+    flex: 1;
+  }
+  .ana-filter select {
+    max-width: 100%;
+    width: 100%;
+  }
+  .ana-stats {
+    grid-template-columns: 1fr 1fr;
+    row-gap: 16px;
+    margin: 18px 0;
+  }
+  .analytics .ana-stats > div:nth-child(odd) {
+    padding: 0;
+    border: 0;
+  }
+  .ana-stats b {
+    font-size: 25px;
+  }
+  .ana-grid {
+    min-width: 970px;
+  }
+  .ana-foot small {
+    font-size: 11px;
+    gap: 4px;
+  }
+  .ana-foot .heat {
+    width: 10px;
+  }
+  .ana-plot {
+    margin-left: 32px;
+    height: 140px;
+  }
+  .ana-bars small,
+  .ana-line {
+    font-size: 10px;
+  }
+}
+@media (max-width: 375px) {
+  .ana-bars small {
+    font-size: 9px;
+  }
+  .ana-foot svg {
+    display: none;
+  }
+}
