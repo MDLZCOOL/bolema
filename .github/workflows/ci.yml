@@ -1,13 +1,29 @@
 name: CI
 on:
   push:
+    branches: ['**']
+    tags: ['v*']
   pull_request:
+  workflow_dispatch:
+
 permissions:
   contents: read
+
 jobs:
   verify:
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
+    name: Test and package / ${{ matrix.target }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: linux-amd64
+            runner: ubuntu-24.04
+          - target: linux-arm64
+            runner: ubuntu-24.04-arm
+          - target: windows-amd64
+            runner: windows-2022
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-go@v5
@@ -18,13 +34,48 @@ jobs:
           node-version: 22
           cache: npm
           cache-dependency-path: web/package-lock.json
-      - run: make setup check
-      - run: npx playwright install --with-deps chromium
+      - run: npm --prefix web ci
+      - run: go mod download
+      - if: matrix.target == 'linux-amd64'
+        run: make check
+      - run: npm --prefix web run build
+      - run: go test -count=1 ./...
+      - run: go vet ./...
+      - if: matrix.target == 'linux-amd64'
+        run: go test -race ./...
+      - if: runner.os == 'Linux'
         working-directory: web
-      - run: make test
-      - run: go test -race ./...
-      - name: Build Linux binaries
+        run: npx playwright install --with-deps chromium
+      - name: Build, unpack and smoke-test the shipping binary
+        run: node scripts/package.cjs ${{ matrix.target }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tested-${{ matrix.target }}
+          path: bin/bo-le-ma-v*-${{ matrix.target }}.*
+          if-no-files-found: error
+          retention-days: 7
+
+  bundle:
+    name: Collect verified packages
+    needs: verify
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: tested-*
+          merge-multiple: true
+          path: packages
+      - name: Verify package set and generate checksums
+        working-directory: packages
         run: |
-          for arch in amd64 arm64; do
-            CGO_ENABLED=0 GOARCH=$arch go build -trimpath -o bin/bo-le-ma-linux-$arch .
-          done
+          test "$(find . -type f | wc -l)" -eq 3
+          sha256sum bo-le-ma-v*-linux-amd64.tar.gz bo-le-ma-v*-linux-arm64.tar.gz bo-le-ma-v*-windows-amd64.zip > SHA256SUMS
+          sha256sum --check SHA256SUMS
+          cat SHA256SUMS >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bo-le-ma-verified
+          path: packages/
+          if-no-files-found: error
+          retention-days: 30

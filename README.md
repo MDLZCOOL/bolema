@@ -71,6 +71,10 @@ go run . -data ./data
 
 前端构建结果嵌入 Go 程序，运行时无需 Node.js。SQLite 存储配置和目录索引，媒体文件单独保存。详见[架构说明](docs/architecture.md)。
 
+## 自动构建与测试
+
+每次分支推送、拉取请求和版本标签都会在三个目标平台上分别构建、解压并测试程序。全部通过后，可在 GitHub Actions 对应运行记录中下载 `bo-le-ma-verified`。详见[版本校验与发布流程](docs/release.md)。
+
 ## 参与开发
 
 请先阅读[贡献指南](CONTRIBUTING.md)和[变更记录](CHANGELOG.md)。界面截图来自隔离演示环境，磁盘数据为示例。

@@ -6,8 +6,11 @@ const fs = require('node:fs'),
 const { spawn, execFileSync } = require('node:child_process')
 ;(async () => {
   const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'bolema-smoke-'))
-  const exe = path.join(temp, process.platform === 'win32' ? 'server.exe' : 'server')
-  execFileSync('go', ['build', '-o', exe, '.'], { cwd: path.resolve(__dirname, '..') })
+  const exe =
+    process.env.BOLEMA_TEST_BINARY ||
+    path.join(temp, process.platform === 'win32' ? 'server.exe' : 'server')
+  if (!process.env.BOLEMA_TEST_BINARY)
+    execFileSync('go', ['build', '-o', exe, '.'], { cwd: path.resolve(__dirname, '..') })
   const port = 19000 + Math.floor(Math.random() * 5000)
   const server = spawn(exe, ['-port', String(port), '-data', temp], { windowsHide: true })
   let browser
