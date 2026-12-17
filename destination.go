@@ -44,7 +44,14 @@ func (l location) online() bool {
 }
 func prepareLocation(path, root string, reserve int) (location, error) {
 	var l location
-	path = strings.TrimSpace(path)
+	path = filepath.FromSlash(strings.TrimSpace(path))
+	if filepath.Separator == '\\' {
+		// Windows reports drive roots in uppercase. Match that form before comparing disk IDs.
+		if drive := filepath.VolumeName(path); len(drive) == 2 && drive[1] == ':' {
+			path = strings.ToUpper(drive) + strings.TrimRight(path[2:], "\\\\")
+		}
+		root = strings.ToUpper(filepath.FromSlash(root))
+	}
 	if !filepath.IsAbs(path) || filepath.Clean(path) != path || root == "" || path == root || volumeFor(path, volumes()) != root {
 		return l, errors.New("请填写所选存储盘下的绝对目录路径")
 	}

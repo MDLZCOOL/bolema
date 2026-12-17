@@ -185,7 +185,7 @@ function StoragePanel({
                 ? storage.path
                 : root === home?.root
                   ? defaultPath
-                  : join(root) + 'bo-le-ma/recordings',
+                  : join(root) + ['bo-le-ma', 'recordings'].join(root.includes('\\') ? '\\' : '/'),
             )
           }}
         >
