@@ -48,7 +48,7 @@ jobs:
         run: npx playwright install --with-deps chromium
       - name: Build, unpack and smoke-test the shipping binary
         run: node scripts/package.cjs ${{ matrix.target }}
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: tested-${{ matrix.target }}
           path: bin/bo-le-ma-v*-${{ matrix.target }}.*
@@ -73,7 +73,7 @@ jobs:
           sha256sum bo-le-ma-v*-linux-amd64.tar.gz bo-le-ma-v*-linux-arm64.tar.gz bo-le-ma-v*-windows-amd64.zip > SHA256SUMS
           sha256sum --check SHA256SUMS
           cat SHA256SUMS >> "$GITHUB_STEP_SUMMARY"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: bo-le-ma-verified
           path: packages/
