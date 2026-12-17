@@ -2,8 +2,8 @@
 const fs = require('node:fs')
 const path = require('node:path')
 const { execFileSync } = require('node:child_process')
-const { version } = require('../web/package.json')
-const { packages } = require('../web/package-lock.json')
+const { version } = require('../src/web/package.json')
+const { packages } = require('../src/web/package-lock.json')
 process.chdir(path.resolve(__dirname, '..'))
 const target = process.argv[2]
 const native = {
@@ -45,12 +45,20 @@ try {
   }
   run(
     'go',
-    ['build', '-trimpath', '-buildvcs=false', '-ldflags=-s -w', '-o', path.join(stage, exe), '.'],
+    [
+      'build',
+      '-trimpath',
+      '-buildvcs=false',
+      '-ldflags=-s -w',
+      '-o',
+      path.join(stage, exe),
+      './src/cmd/bolema',
+    ],
     { env: { ...process.env, CGO_ENABLED: '0' } },
   )
   run('tar', [windows ? '-acf' : '-czf', archive, '-C', tmp, name])
   run('tar', ['-xf', archive, '-C', check])
-  run(process.execPath, ['web/smoke.cjs'], {
+  run(process.execPath, ['src/web/smoke.cjs'], {
     env: { ...process.env, BOLEMA_TEST_BINARY: path.join(check, name, exe) },
   })
   console.log('Verified', archive)

@@ -39,9 +39,9 @@
 准备 Go 1.25.3 或更高版本、Node.js 22、npm 和 FFmpeg。将 FFmpeg 加入 PATH。以下命令从仓库根目录执行，适用于 Linux 和 Windows PowerShell。
 
 ```
-npm --prefix web ci
-npm --prefix web run build
-go run . -data ./data
+npm --prefix src/web ci
+npm --prefix src/web run build
+go run ./src/cmd/bolema -data ./data
 ```
 
 打开 [本机管理页](http://127.0.0.1:17321/)，首次使用账号 `admin` 和密码 `password`。**请立即在「系统设置 → 登录与安全」修改密码，再开放内网访问。**
@@ -63,10 +63,11 @@ go run . -data ./data
 
 | 位置 | 职责 |
 | --- | --- |
-| 根目录 Go 包 | HTTP 服务、登录、监控调度、取流、录制和本地存储 |
-| [internal/platform](internal/platform) | 平台会话与凭证检查 |
-| [internal/notify](internal/notify) | 消息模板、渠道适配与推送结果 |
-| [web](web) | React、TypeScript、Vite 前端和浏览器测试 |
+| [src/cmd/bolema](src/cmd/bolema) | 程序入口 |
+| [src/app](src/app) | HTTP 服务、登录、监控调度、取流、录制和本地存储 |
+| [src/internal/platform](src/internal/platform) | 平台会话与凭证检查 |
+| [src/internal/notify](src/internal/notify) | 消息模板、渠道适配与推送结果 |
+| [src/web](src/web) | React、TypeScript、Vite 前端和浏览器测试 |
 | [deploy](deploy) | systemd 用户服务示例 |
 
 前端构建结果嵌入 Go 程序，运行时无需 Node.js。SQLite 存储配置和目录索引，媒体文件单独保存。详见[架构说明](docs/architecture.md)。

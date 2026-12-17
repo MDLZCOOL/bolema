@@ -1,11 +1,11 @@
-package main
+package app
 
 import (
-	"bolema/internal/notify"
-	"bolema/internal/platform"
+	"bolema/src/internal/notify"
+	"bolema/src/internal/platform"
+	"bolema/src/web"
 	"context"
 	"crypto/subtle"
-	_ "embed"
 	"encoding/json"
 	"errors"
 	"flag"
@@ -20,9 +20,6 @@ import (
 	"syscall"
 	"time"
 )
-
-//go:embed web/dist/index.html
-var index []byte
 
 type service struct {
 	qr       qrLogin
@@ -252,7 +249,7 @@ func (s *service) handler(host string) http.Handler {
 		}
 		if r.Method == "GET" && r.URL.Path == "/" {
 			w.Header().Set("Content-Type", "text/html; charset=utf-8")
-			w.Write(index)
+			w.Write(web.Index)
 			return
 		}
 		if (r.Method == "GET" || r.Method == "HEAD") && strings.HasPrefix(r.URL.Path, "/media/") {
@@ -310,7 +307,8 @@ func (s *service) handler(host string) http.Handler {
 	})
 }
 
-func main() {
+// Run starts the HTTP server and background monitoring jobs.
+func Run() {
 	lan := flag.String("lan", "", "LAN IPv4 address")
 	passFile := flag.String("password-file", "", "administrator password file")
 	port := flag.Int("port", 17321, "本机端口")

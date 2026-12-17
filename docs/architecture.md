@@ -18,15 +18,17 @@ flowchart LR
 
 ## 代码入口
 
+`src/cmd/bolema/main.go` 调用 `src/app.Run`。下表中的 Go 文件位于 `src/app`。前端构建由 `src/web/embed.go` 嵌入。
+
 | 文件 | 关注点 |
 | --- | --- |
-| main.go、auth.go | 启动参数、内嵌页面、来源检查和管理会话 |
+| server.go、auth.go | 启动参数、内嵌页面、来源检查和管理会话 |
 | storage.go、bili_login.go | SQLite、凭证存储及扫码登录 |
 | catalog.go、rooms.go | 轮询、状态更新、操作校验和录像路由 |
 | quality.go、recorder.go、flv.go | 选流、容器封装、视频探测和任务取消 |
 | danmu.go、chat_capture.go | 弹幕连接、解析与归档 |
 | destination.go、disk_linux.go、disk_windows.go | 目录验证、挂载识别和容量查询 |
-| web/src/model.ts、web/src/main.tsx | 前端数据模型、服务端快照和页面交互 |
+| src/web/src/model.ts、src/web/src/main.tsx | 前端数据模型、服务端快照和页面交互 |
 
 ## 维护时需保留的行为
 

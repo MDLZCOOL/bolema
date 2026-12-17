@@ -1,7 +1,7 @@
-package main
+package app
 
 import (
-	"bolema/internal/platform"
+	"bolema/src/internal/platform"
 	"context"
 	"encoding/json"
 	"errors"

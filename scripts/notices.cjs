@@ -22,7 +22,7 @@ const modules = execFileSync(
     '-deps',
     '-f',
     '{{if .Module}}{{.Module.Path}} {{.Module.Version}} {{.Module.Dir}}{{end}}',
-    '.',
+    './src/cmd/bolema',
   ],
   { encoding: 'utf8' },
 )
@@ -31,10 +31,10 @@ for (const line of [...new Set(modules.split(/\r?\n/))].sort()) {
   if (match) collect(match[1] + '@' + match[2], match[3])
 }
 collect('Go runtime', execFileSync('go', ['env', 'GOROOT'], { encoding: 'utf8' }).trim())
-const packages = require('../web/package-lock.json').packages
+const packages = require('../src/web/package-lock.json').packages
 for (const key of Object.keys(packages).sort()) {
   if (!key || (packages[key].dev && key !== 'node_modules/tailwindcss')) continue
-  collect(key.split('node_modules/').pop() + '@' + packages[key].version, path.join('web', key))
+  collect(key.split('node_modules/').pop() + '@' + packages[key].version, path.join('src/web', key))
 }
 let output =
   '# Third-party notices\n\nGenerated with scripts/notices.cjs. FFmpeg is supplied separately.\n'

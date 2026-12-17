@@ -13,10 +13,10 @@
 
 ```sh
 # x86_64，例如迷你主机和常见的 Linux 服务器
-CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath -o bin/bo-le-ma .
+CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath -o bin/bo-le-ma ./src/cmd/bolema
 
 # aarch64，例如运行 64 位 Raspberry Pi OS 的树莓派
-CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -trimpath -o bin/bo-le-ma .
+CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -trimpath -o bin/bo-le-ma ./src/cmd/bolema
 ```
 
 将所选程序放到目标主机，在其所在目录执行 `./bo-le-ma -data ./data`。需要固定数据位置时传入绝对路径。
@@ -43,7 +43,7 @@ systemctl --user status bo-le-ma
 在仓库根目录打开 PowerShell，构建前端后执行以下命令。
 
 ```powershell
-go build -trimpath -o .\bin\bo-le-ma.exe .
+go build -trimpath -o .\bin\bo-le-ma.exe ./src/cmd/bolema
 .\bin\bo-le-ma.exe -data .\data
 ```
 
@@ -78,7 +78,7 @@ ExecStart=%h/.local/share/bo-le-ma/bin/bo-le-ma -port 17321 -lan 192.168.1.50 -d
 
 | 现象 | 检查项 |
 | --- | --- |
-| 构建提示缺少 web/dist/index.html | 先在根目录执行前端安装与构建 |
+| 构建提示缺少 src/web/dist/index.html | 先在根目录执行前端安装与构建 |
 | 访问返回 403 | 确认直接使用绑定的 IP 和端口，检查来源网段 |
 | 无法开始录制 | 检查 FFmpeg、可用空间、挂载状态、权限和平台登录 |
 | 实际画质低于设置 | 检查直播间实时可用档位、账号权限及降级开关 |

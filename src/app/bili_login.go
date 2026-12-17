@@ -1,4 +1,4 @@
-package main
+package app
 
 import (
 	"context"
@@ -12,7 +12,7 @@ import (
 	"sync"
 	"time"
 
-	"bolema/internal/platform"
+	"bolema/src/internal/platform"
 	qrcode "github.com/skip2/go-qrcode"
 )
 

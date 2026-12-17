@@ -1,7 +1,7 @@
-package main
+package app
 
 import (
-	"bolema/internal/notify"
+	"bolema/src/internal/notify"
 	"context"
 	"encoding/json"
 	"errors"

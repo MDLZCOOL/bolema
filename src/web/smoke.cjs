@@ -10,7 +10,9 @@ const { spawn, execFileSync } = require('node:child_process')
     process.env.BOLEMA_TEST_BINARY ||
     path.join(temp, process.platform === 'win32' ? 'server.exe' : 'server')
   if (!process.env.BOLEMA_TEST_BINARY)
-    execFileSync('go', ['build', '-o', exe, '.'], { cwd: path.resolve(__dirname, '..') })
+    execFileSync('go', ['build', '-o', exe, './src/cmd/bolema'], {
+      cwd: path.resolve(__dirname, '../..'),
+    })
   const port = 19000 + Math.floor(Math.random() * 5000)
   const server = spawn(exe, ['-port', String(port), '-data', temp], { windowsHide: true })
   let browser
@@ -24,7 +26,7 @@ const { spawn, execFileSync } = require('node:child_process')
       if (!process.env.BOLEMA_SCREENSHOTS) return
       await p.waitForTimeout(600)
       await p.screenshot({
-        path: path.resolve(__dirname, '../docs', name + '.png'),
+        path: path.resolve(__dirname, '../../docs', name + '.png'),
         animations: 'disabled',
         fullPage: true,
       })
