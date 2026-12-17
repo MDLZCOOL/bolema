@@ -1,14 +1,31 @@
 # 部署与维护
 
-## 在树莓派上安装
+## 选择运行方式
 
-以下示例适用于 64 位 Raspberry Pi OS。先安装 FFmpeg，并在项目根目录按 README 构建前端。可以在另一台电脑交叉编译，再将程序复制到树莓派。
+- [Linux 原生运行](#linux-原生运行)适用于 x86-64 和 ARM64 主机。需要长期运行且系统使用 systemd 时，可继续配置用户服务。
+- [Windows 原生运行](#windows-原生运行)适用于本地使用和开发调试。
+
+下文以源码构建为例。在构建机器上按 [快速开始](../README.md#快速开始) 安装前端依赖并构建网页。在运行设备上安装 FFmpeg，执行 `ffmpeg -version` 确认可用。运行设备无需安装 Go 或 Node.js。
+
+## Linux 原生运行
+
+在目标主机运行 `uname -m` 查看 CPU 架构。下列命令在 Bash 中执行，按目标架构选择一条。
 
 ```sh
+# x86_64，例如迷你主机和常见的 Linux 服务器
+CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath -o bin/bo-le-ma .
+
+# aarch64，例如运行 64 位 Raspberry Pi OS 的树莓派
 CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -trimpath -o bin/bo-le-ma .
 ```
 
-Linux x86-64 使用 `GOARCH=amd64`。在目标机器上以普通用户执行以下命令，假定当前目录包含构建产物和仓库中的 deploy 目录。
+将所选程序放到目标主机，在其所在目录执行 `./bo-le-ma -data ./data`。需要固定数据位置时传入绝对路径。
+
+### 配置 systemd 用户服务（可选）
+
+若已手动运行程序，请先停止它。用户服务默认使用独立的数据目录。需要沿用已有配置时，请先备份，并将服务的 `-data` 设置为原数据目录的绝对路径。
+
+在目标机器上以普通用户执行以下命令，假定当前目录包含构建产物和仓库中的 deploy 目录。
 
 ```sh
 install -d -m 700 ~/.local/share/bo-le-ma/{bin,data} ~/.config/systemd/user
@@ -21,15 +38,26 @@ systemctl --user status bo-le-ma
 
 如需用户退出后继续运行，可由管理员执行 `sudo loginctl enable-linger "$USER"`。查看日志用 `journalctl --user -u bo-le-ma -n 100`。日志分享前请脱敏。
 
+## Windows 原生运行
+
+在仓库根目录打开 PowerShell，构建前端后执行以下命令。
+
+```powershell
+go build -trimpath -o .\bin\bo-le-ma.exe .
+.\bin\bo-le-ma.exe -data .\data
+```
+
+保持终端打开，访问 http://127.0.0.1:17321/ 。关闭网页不会停止服务。等录制结束后，在终端按 Ctrl+C 退出。
+
 ## 首次访问与内网
 
 默认只绑定 127.0.0.1。无桌面设备可从自己的电脑建立 SSH 隧道，将命令中的用户名和主机名替换为真实值。
 
 ```sh
-ssh -N -L 17321:127.0.0.1:17321 user@raspberrypi.local
+ssh -N -L 17321:127.0.0.1:17321 user@server.local
 ```
 
-访问 http://127.0.0.1:17321/ 并修改初始密码。可继续使用隧道。需要同网段访问时，执行 `systemctl --user edit bo-le-ma`，填写以下内容，将示例地址替换为设备的私有 IPv4 地址。
+访问 http://127.0.0.1:17321/ 并修改初始密码。可继续使用隧道。需要同网段访问时，手动启动可追加 `-lan 192.168.1.50`，请替换为设备的实际私有 IPv4 地址。使用 systemd 时，执行 `systemctl --user edit bo-le-ma`，填写以下内容，将示例地址替换为设备的私有 IPv4 地址。
 
 ```ini
 [Service]
