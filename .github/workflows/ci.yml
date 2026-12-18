@@ -1,0 +1,126 @@
+name: CI
+on:
+  push:
+    branches: ['**']
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Test and package / ${{ matrix.target }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: linux-amd64
+            runner: ubuntu-24.04
+          - target: linux-arm64
+            runner: ubuntu-24.04-arm
+          - target: windows-amd64
+            runner: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: src/web/package-lock.json
+      - run: npm --prefix src/web ci
+      - run: go mod download
+      - if: matrix.target == 'linux-amd64'
+        run: make check
+      - run: npm --prefix src/web run build
+      - run: go test -count=1 ./...
+      - run: go vet ./...
+      - if: matrix.target == 'linux-amd64'
+        run: go test -race ./...
+      - if: runner.os == 'Linux'
+        working-directory: src/web
+        run: npx playwright install --with-deps chromium
+      - name: Build, unpack and smoke-test the shipping binary
+        run: node scripts/package.cjs ${{ matrix.target }}
+      - name: Package Linux i386, ARMv7 and RISC-V and verify versions under QEMU
+        if: matrix.target == 'linux-amd64'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y qemu-user
+          for arch in i386 arm riscv64; do
+            node scripts/package.cjs "linux-$arch"
+          done
+      - name: Test Windows i386 and cross-build Windows ARM64
+        if: matrix.target == 'windows-amd64'
+        run: |
+          node scripts/package.cjs windows-i386
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          node scripts/package.cjs windows-arm64
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tested-${{ matrix.target }}
+          path: bin/bolema-*.*
+          if-no-files-found: error
+          retention-days: 7
+
+  bundle:
+    name: Collect verified packages
+    needs: verify
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: tested-*
+          merge-multiple: true
+          path: packages
+      - name: Verify package set and generate checksums
+        working-directory: packages
+        run: |
+          test "$(find . -type f | wc -l)" -eq 8
+          sha256sum bolema-*-linux-{amd64,arm64,arm,riscv64,i386}.tar.gz bolema-*-windows-{amd64,arm64,i386}.zip > SHA256SUMS
+          sha256sum --check SHA256SUMS
+          cat SHA256SUMS >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bolema-verified
+          path: packages/
+          if-no-files-found: error
+          retention-days: 30
+
+  release:
+    name: Publish GitHub Release
+    needs: bundle
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    concurrency:
+      group: release-${{ github.ref }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: bolema-verified
+          path: packages
+      - name: Verify checksums and publish with generated notes
+        working-directory: packages
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          sha256sum --check SHA256SUMS
+          opts=()
+          if [[ "$TAG" == *-* ]]; then
+            opts+=(--prerelease --latest=false)
+          fi
+          gh release create "$TAG" --verify-tag --generate-notes --title "$TAG" \
+            "${opts[@]}" "bolema-$TAG-linux-"*.tar.gz "bolema-$TAG-windows-"*.zip

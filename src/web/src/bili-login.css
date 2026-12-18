@@ -1,0 +1,50 @@
+.bili-login {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 17px;
+  text-align: center;
+  margin-top: 16px;
+}
+.bili-login p,
+.bili-login small {
+  color: var(--sub);
+  line-height: 1.7;
+}
+.bili-login strong {
+  color: var(--accent);
+  font-weight: 550;
+}
+.bili-code {
+  width: min(228px, 100%);
+  aspect-ratio: 1;
+  border: 1px solid var(--line);
+  background: var(--faint);
+  border-radius: 20px;
+  display: grid;
+  place-items: center;
+  color: var(--accent);
+  overflow: hidden;
+}
+.bili-code img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  image-rendering: pixelated;
+  background: white;
+}
+.qr-loading {
+  animation: check-spin 1s linear infinite;
+}
+.connection .bili-scan {
+  margin-left: auto;
+  min-height: 36px;
+  flex: none;
+  padding: 0 15px;
+  font-size: 13px;
+  gap: 7px;
+}
+.channel-check .cookie-manual {
+  margin-right: 8px;
+}

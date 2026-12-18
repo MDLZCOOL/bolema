@@ -1,0 +1,20 @@
+name: 缺陷报告
+description: 提交可以复现的问题
+body:
+  - type: textarea
+    id: environment
+    attributes:
+      label: 运行环境
+      description: 请注明版本或提交号、操作系统、CPU 架构、FFmpeg 版本及浏览器。
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 复现步骤、预期结果和实际结果
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: 日志或截图
